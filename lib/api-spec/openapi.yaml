@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Aegis — Volunteer & Crisis Coordination Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profile
+    description: Current user profile
+  - name: volunteers
+    description: Volunteer directory
+  - name: tasks
+    description: Tasks and assignments
+  - name: matching
+    description: Smart matching engine
+  - name: alerts
+    description: Crisis alerts
+  - name: stats
+    description: Platform statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +36,734 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /me:
+    get:
+      operationId: getMyProfile
+      tags: [profile]
+      summary: Get current user's profile (auto-creates on first call)
+      responses:
+        "200":
+          description: Current user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    put:
+      operationId: updateMyProfile
+      tags: [profile]
+      summary: Update current user's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /me/role:
+    post:
+      operationId: setMyRole
+      tags: [profile]
+      summary: Set current user's role (volunteer or admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetRoleBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /me/tasks:
+    get:
+      operationId: listMyTasks
+      tags: [tasks]
+      summary: Tasks assigned to the current volunteer
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
+  /volunteers:
+    get:
+      operationId: listVolunteers
+      tags: [volunteers]
+      summary: List all registered volunteers
+      responses:
+        "200":
+          description: List of volunteers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Profile"
+
+  /volunteers/{id}:
+    get:
+      operationId: getVolunteer
+      tags: [volunteers]
+      summary: Get a single volunteer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Volunteer profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List all tasks
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [open, assigned, in_progress, completed]
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a new task (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskBody"
+      responses:
+        "200":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get a single task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}/status:
+    put:
+      operationId: updateTaskStatus
+      tags: [tasks]
+      summary: Update task status (volunteer marks in-progress / completed)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskStatusBody"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}/assign:
+    post:
+      operationId: assignTask
+      tags: [tasks]
+      summary: Manually assign a volunteer to a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignTaskBody"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}/auto-assign:
+    post:
+      operationId: autoAssignTask
+      tags: [tasks]
+      summary: Auto-assign the best matched volunteer to a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated task with assigned volunteer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}/matches:
+    get:
+      operationId: getTaskMatches
+      tags: [matching]
+      summary: Get ranked matches for a task with score breakdown
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Ranked matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MatchResult"
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List all alerts (most recent first)
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Trigger a new emergency alert (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAlertBody"
+      responses:
+        "200":
+          description: Created alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /alerts/active:
+    get:
+      operationId: listActiveAlerts
+      tags: [alerts]
+      summary: Active alerts the current user has not acknowledged
+      parameters:
+        - name: lat
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: lng
+          in: query
+          required: false
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Active alerts (with distance and exit guidance for the caller)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActiveAlert"
+
+  /alerts/{id}/acknowledge:
+    post:
+      operationId: acknowledgeAlert
+      tags: [alerts]
+      summary: Mark an alert as acknowledged for the current user (silences siren)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcknowledgeResult"
+
+  /alerts/{id}/resolve:
+    post:
+      operationId: resolveAlert
+      tags: [alerts]
+      summary: Resolve an alert (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Resolved alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Platform-wide stats for landing & dashboards
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
+  /stats/activity:
+    get:
+      operationId: getActivityFeed
+      tags: [stats]
+      summary: Recent activity timeline (assignments, completions, alerts)
+      responses:
+        "200":
+          description: Activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Profile:
+      type: object
+      required:
+        - id
+        - userId
+        - name
+        - role
+        - skills
+        - availability
+        - createdAt
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [volunteer, admin]
+        skills:
+          type: array
+          items:
+            type: string
+        availability:
+          type: string
+          enum: [available, busy, off_duty]
+        bio:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        availability:
+          type: string
+          enum: [available, busy, off_duty]
+        bio:
+          type: string
+        city:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+
+    SetRoleBody:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [volunteer, admin]
+
+    Task:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - skills
+        - priority
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [open, assigned, in_progress, completed]
+        location:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        scheduledFor:
+          type: string
+          format: date-time
+          nullable: true
+        assignedTo:
+          type: string
+          nullable: true
+        assignee:
+          allOf:
+            - $ref: "#/components/schemas/Profile"
+          nullable: true
+        createdBy:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateTaskBody:
+      type: object
+      required: [title, description, skills, priority]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        location:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        scheduledFor:
+          type: string
+          format: date-time
+
+    UpdateTaskStatusBody:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [open, assigned, in_progress, completed]
+
+    AssignTaskBody:
+      type: object
+      required: [volunteerId]
+      properties:
+        volunteerId:
+          type: string
+
+    MatchResult:
+      type: object
+      required:
+        - volunteer
+        - score
+        - skillScore
+        - locationScore
+        - availabilityScore
+        - matchingSkills
+        - distanceKm
+      properties:
+        volunteer:
+          $ref: "#/components/schemas/Profile"
+        score:
+          type: number
+        skillScore:
+          type: number
+        locationScore:
+          type: number
+        availabilityScore:
+          type: number
+        matchingSkills:
+          type: array
+          items:
+            type: string
+        distanceKm:
+          type: number
+          nullable: true
+
+    Alert:
+      type: object
+      required:
+        - id
+        - title
+        - message
+        - kind
+        - severity
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        kind:
+          type: string
+          enum: [crowd_panic, fire, earthquake, flood, medical, evacuation, other]
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [active, resolved]
+        location:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        radiusKm:
+          type: number
+          nullable: true
+        exitInstructions:
+          type: array
+          items:
+            type: string
+        createdBy:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    ActiveAlert:
+      allOf:
+        - $ref: "#/components/schemas/Alert"
+        - type: object
+          properties:
+            distanceKm:
+              type: number
+              nullable: true
+            bearing:
+              type: number
+              nullable: true
+            direction:
+              type: string
+              nullable: true
+              description: Compass direction to safest exit (N, NE, E, SE, S, SW, W, NW)
+
+    CreateAlertBody:
+      type: object
+      required: [title, message, kind, severity]
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+        kind:
+          type: string
+          enum: [crowd_panic, fire, earthquake, flood, medical, evacuation, other]
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        location:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        radiusKm:
+          type: number
+        exitInstructions:
+          type: array
+          items:
+            type: string
+
+    AcknowledgeResult:
+      type: object
+      required: [acknowledged]
+      properties:
+        acknowledged:
+          type: boolean
+        alertId:
+          type: string
+
+    Stats:
+      type: object
+      required:
+        - volunteersConnected
+        - tasksCreated
+        - tasksCompleted
+        - activeAlerts
+        - avgResponseMinutes
+        - skillCoverage
+      properties:
+        volunteersConnected:
+          type: integer
+        tasksCreated:
+          type: integer
+        tasksCompleted:
+          type: integer
+        activeAlerts:
+          type: integer
+        avgResponseMinutes:
+          type: number
+        skillCoverage:
+          type: array
+          items:
+            type: object
+            required: [skill, count]
+            properties:
+              skill:
+                type: string
+              count:
+                type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, type, message, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [task_created, task_assigned, task_completed, alert_created, alert_resolved, volunteer_joined]
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
