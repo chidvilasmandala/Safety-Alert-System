@@ -29,6 +29,7 @@ import Profile from "@/pages/Profile";
 import AlertsPage from "@/pages/AlertsPage";
 import TasksList from "@/pages/TasksList";
 import VolunteersPage from "@/pages/VolunteersPage";
+import Onboarding from "@/pages/Onboarding";
 import NotFound from "@/pages/not-found";
 import { AppShell } from "@/components/AppShell";
 import { EmergencyBoundary } from "@/components/EmergencyBoundary";
@@ -114,6 +115,7 @@ function AuthedAppShell() {
         <AppShell>
           <Switch>
             <Route path="/app" component={AppHome} />
+            <Route path="/app/onboarding" component={Onboarding} />
             <Route path="/app/tasks/:id" component={TaskDetail} />
             <Route path="/app/tasks" component={TasksList} />
             <Route path="/app/alerts" component={AlertsPage} />

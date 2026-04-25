@@ -7,13 +7,23 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Compass,
+  ExternalLink,
   Loader2,
   MapPin,
+  Navigation,
   PlayCircle,
   Siren,
   Sparkles,
   Target,
 } from "lucide-react";
+import {
+  bearingDeg,
+  compassFromBearing,
+  distanceKm,
+  formatDistance,
+  mapsUrl,
+} from "@/lib/geoMath";
 import {
   useListMyTasks,
   useUpdateTaskStatus,
@@ -269,6 +279,73 @@ export default function VolunteerDashboard() {
                     {task.location}
                   </div>
                 )}
+                {task.lat != null &&
+                  task.lng != null &&
+                  geo.status === "ready" &&
+                  (() => {
+                    const dist = distanceKm(
+                      geo.lat,
+                      geo.lng,
+                      task.lat,
+                      task.lng,
+                    );
+                    const bearing = bearingDeg(
+                      geo.lat,
+                      geo.lng,
+                      task.lat,
+                      task.lng,
+                    );
+                    const compass = compassFromBearing(bearing);
+                    return (
+                      <div
+                        className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-violet-400/20 bg-violet-500/[0.06] px-3 py-2"
+                        data-testid={`nav-${task.id}`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div className="relative flex h-9 w-9 items-center justify-center rounded-full border border-violet-400/30 bg-violet-500/10">
+                            <Navigation
+                              className="h-4 w-4 text-violet-300"
+                              style={{
+                                transform: `rotate(${bearing}deg)`,
+                                transition: "transform 0.4s ease",
+                              }}
+                            />
+                          </div>
+                          <div className="leading-tight">
+                            <div className="text-xs font-semibold text-white">
+                              Head <span className="text-violet-300">{compass}</span>
+                              <span className="ml-1 text-muted-foreground">
+                                · {formatDistance(dist)}
+                              </span>
+                            </div>
+                            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                              {Math.round(bearing)}° to dispatch point
+                            </div>
+                          </div>
+                        </div>
+                        <a
+                          href={mapsUrl(task.lat, task.lng, task.title)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-white/10 hover:text-white"
+                          data-testid={`button-open-maps-${task.id}`}
+                        >
+                          Maps <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    );
+                  })()}
+                {task.lat != null &&
+                  task.lng != null &&
+                  geo.status !== "ready" && (
+                    <button
+                      onClick={geo.request}
+                      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-muted-foreground hover:border-violet-400/40 hover:text-white"
+                      data-testid={`button-enable-nav-${task.id}`}
+                    >
+                      <Compass className="h-3.5 w-3.5" /> Enable GPS navigation
+                    </button>
+                  )}
                 {task.skills && task.skills.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {task.skills.slice(0, 4).map((s) => (

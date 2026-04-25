@@ -1,6 +1,13 @@
 import { Link } from "wouter";
 import { SignIn } from "@clerk/react";
-import { ArrowLeft, Compass, Siren, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  Compass,
+  ShieldCheck,
+  Siren,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -30,7 +37,34 @@ export default function SignInPage() {
             emergency exits in real time.
           </p>
 
-          <div className="mt-10 grid max-w-md gap-3">
+          <div className="mt-8 grid max-w-md grid-cols-2 gap-3">
+            <div className="glass relative overflow-hidden rounded-2xl p-4">
+              <div className="absolute inset-0 -z-10 bg-gradient-to-br from-violet-500/15 via-violet-500/5 to-transparent" />
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5">
+                  <Users className="h-4 w-4 text-violet-300" />
+                </div>
+                <span className="text-sm font-semibold">Volunteer</span>
+              </div>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                Pick up matched tasks & receive live exit guidance.
+              </p>
+            </div>
+            <div className="glass relative overflow-hidden rounded-2xl p-4">
+              <div className="absolute inset-0 -z-10 bg-gradient-to-br from-sky-500/15 via-sky-500/5 to-transparent" />
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5">
+                  <ShieldCheck className="h-4 w-4 text-sky-300" />
+                </div>
+                <span className="text-sm font-semibold">Administrator</span>
+              </div>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                Dispatch tasks, broadcast alerts, run live ops.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid max-w-md gap-2">
             {[
               { icon: Sparkles, text: "Smart skill + location matching" },
               { icon: Compass, text: "GPS exit guidance for every alert" },
@@ -40,10 +74,10 @@ export default function SignInPage() {
               return (
                 <div
                   key={i}
-                  className="glass flex items-center gap-3 rounded-xl px-4 py-3"
+                  className="glass flex items-center gap-3 rounded-xl px-3.5 py-2.5"
                 >
-                  <Icon className="h-4 w-4 text-violet-300" />
-                  <span className="text-sm">{b.text}</span>
+                  <Icon className="h-3.5 w-3.5 text-violet-300" />
+                  <span className="text-xs">{b.text}</span>
                 </div>
               );
             })}

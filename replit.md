@@ -24,7 +24,8 @@ Primary product: **Aegis — Smart Volunteer & Crisis Coordination Platform**, a
 ## Artifacts
 
 - `artifacts/api-server` — Express API at `/api`. Routes: profile (auto-bootstrap from Clerk), volunteers, tasks (auto-assign + ranked matches), alerts (active w/ bearing/direction), stats, activity. Matching uses Haversine + weighted score (skill 50 / location 30 / availability 20). `pnpm run dev` is build+start (not hot reload) — restart workflow on change.
-- `artifacts/aegis` — Aegis web app at `/`. Pages: Landing, SignIn, SignUp, AppHome (role router), VolunteerDashboard, AdminDashboard, TaskDetail, Profile, AlertsPage, TasksList, VolunteersPage, NotFound. Wired with ClerkProvider + EmergencyBoundary + AppShell.
+- `artifacts/aegis` — Aegis web app at `/`. Pages: Landing (glass-video hero with HUD overlay), SignIn/SignUp (dual role-preview panel), AppHome (role router → redirects to `/app/onboarding` if profile incomplete), Onboarding (2-step: role choice + details with skills chips, GPS auto-detect, availability, org name for admins), VolunteerDashboard (tasks include distance + bearing + compass arrow + Open in Maps for assigned tasks via geoMath), AdminDashboard, TaskDetail, Profile, AlertsPage, TasksList, VolunteersPage, NotFound. Wired with ClerkProvider + EmergencyBoundary + AppShell.
+- `lib/geoMath.ts` — Haversine `distanceKm`, `bearingDeg`, `compassFromBearing`, `formatDistance`, `mapsUrl` shared by VolunteerDashboard navigation cards and admin views.
 - `artifacts/mockup-sandbox` — component preview server.
 
 ## Key Commands

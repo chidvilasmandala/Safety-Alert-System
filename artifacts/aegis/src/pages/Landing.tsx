@@ -30,75 +30,113 @@ const fadeUp = {
   visible: { opacity: 1, y: 0 },
 };
 
-function FloatingDashboardArt() {
+const HERO_VIDEO_URL =
+  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260210_031346_d87182fb-b0af-4273-84d1-c6fd17d6bf0f.mp4";
+
+function GlassVideoHeroArt() {
   return (
-    <div className="relative mx-auto h-[420px] w-full max-w-xl sm:h-[480px]">
-      {/* Main panel */}
+    <div
+      className="relative mx-auto flex h-[460px] w-full max-w-xl items-center justify-center sm:h-[520px]"
+      style={{ perspective: 1400 }}
+    >
+      {/* Ambient halo behind the floating panel */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(167,139,250,0.40),transparent_60%),radial-gradient(circle_at_70%_70%,rgba(56,189,248,0.32),transparent_60%)] blur-2xl" />
+
+      {/* Floating glass-video panel — gently rotating for a 3D feel */}
       <motion.div
-        initial={{ opacity: 0, y: 30, rotateX: -10 }}
-        animate={{ opacity: 1, y: 0, rotateX: 0 }}
-        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-strong absolute left-1/2 top-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-3xl p-6 glow-violet"
-        style={{ perspective: 1000 }}
+        initial={{ opacity: 0, y: 28, rotateX: -10, rotateY: 8 }}
+        animate={{
+          opacity: 1,
+          y: [0, -10, 0],
+          rotateX: [-2, 2, -2],
+          rotateY: [6, -6, 6],
+        }}
+        transition={{
+          opacity: { duration: 0.9, ease: [0.16, 1, 0.3, 1] },
+          y: { duration: 7, repeat: Infinity, ease: "easeInOut" },
+          rotateX: { duration: 11, repeat: Infinity, ease: "easeInOut" },
+          rotateY: { duration: 13, repeat: Infinity, ease: "easeInOut" },
+        }}
+        style={{ transformStyle: "preserve-3d" }}
+        className="glass-strong relative h-[420px] w-[88%] overflow-hidden rounded-[28px] border border-[rgba(167,139,250,0.35)] p-0 glow-violet"
       >
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-            <div className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-            <div className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-            <span className="ml-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Aegis · Live Operations
+        {/* Video background */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 z-0 h-full w-full object-cover"
+        >
+          <source src={HERO_VIDEO_URL} type="video/mp4" />
+        </video>
+
+        {/* Gradient veil to keep text readable on top of video */}
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-[#0F111E]/80 via-[#0F111E]/30 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0F111E]/95 via-transparent to-transparent" />
+
+        {/* Top tagline pill */}
+        <div className="absolute inset-x-0 top-5 z-20 flex justify-center">
+          <div className="inline-flex h-[34px] items-center gap-2.5 rounded-[10px] border border-[rgba(167,139,250,0.5)] bg-[rgba(85,80,110,0.4)] px-3 backdrop-blur-xl shadow-[0_0_20px_rgba(124,58,237,0.18),inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <span className="rounded-md bg-gradient-to-r from-violet-500 to-sky-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-[0_0_8px_rgba(124,58,237,0.4)]">
+              Live
+            </span>
+            <span className="text-xs font-semibold tracking-wide text-white">
+              Aegis Operations · v3.2
             </span>
           </div>
-          <div className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-bold text-emerald-300">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            ONLINE
-          </div>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-white/5 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              Active volunteers
-            </div>
-            <div className="mt-1 flex items-baseline gap-1">
-              <span className="text-2xl font-bold gradient-text">247</span>
-              <span className="text-[11px] text-emerald-400">+12</span>
-            </div>
-          </div>
-          <div className="rounded-xl bg-white/5 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              Open tasks
-            </div>
-            <div className="mt-1 flex items-baseline gap-1">
-              <span className="text-2xl font-bold text-sky-300">38</span>
-              <span className="text-[11px] text-muted-foreground">queued</span>
-            </div>
-          </div>
-        </div>
-        <div className="mt-3 space-y-2">
-          {[
-            { name: "Aria L.", task: "Medical triage · zone 3", score: 98 },
-            { name: "Devon K.", task: "Translator · Mandarin", score: 92 },
-            { name: "Maya R.", task: "Logistics · supply route", score: 87 },
-          ].map((row) => (
-            <div
-              key={row.name}
-              className="flex items-center gap-3 rounded-xl bg-white/[0.04] px-3 py-2"
-            >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-sky-500 text-xs font-bold text-white">
-                {row.name.charAt(0)}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-semibold">{row.name}</div>
-                <div className="truncate text-[10px] text-muted-foreground">
-                  {row.task}
+
+        {/* Bottom HUD overlay */}
+        <div className="absolute inset-x-4 bottom-4 z-20 space-y-3">
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              {
+                label: "Volunteers",
+                value: "247",
+                sub: "+12",
+                color: "text-emerald-300",
+              },
+              {
+                label: "Open tasks",
+                value: "38",
+                sub: "queued",
+                color: "text-sky-300",
+              },
+              {
+                label: "Avg match",
+                value: "96%",
+                sub: "score",
+                color: "text-violet-300",
+              },
+            ].map((s) => (
+              <div
+                key={s.label}
+                className="rounded-xl border border-white/10 bg-[rgba(15,17,30,0.6)] p-2.5 backdrop-blur-xl"
+              >
+                <div className="text-[9px] uppercase tracking-wider text-muted-foreground">
+                  {s.label}
+                </div>
+                <div className="mt-0.5 flex items-baseline gap-1">
+                  <span className={`text-xl font-bold ${s.color}`}>
+                    {s.value}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {s.sub}
+                  </span>
                 </div>
               </div>
-              <div className="text-xs font-bold text-emerald-300">
-                {row.score}%
-              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[rgba(15,17,30,0.65)] px-3 py-2 backdrop-blur-xl">
+            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+              Online · syncing dispatches
             </div>
-          ))}
+            <span className="text-[10px] text-muted-foreground">
+              4.2m avg response
+            </span>
+          </div>
         </div>
       </motion.div>
 
@@ -107,7 +145,7 @@ function FloatingDashboardArt() {
         initial={{ opacity: 0, x: -40, y: -20 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ delay: 0.4, duration: 0.7 }}
-        className="glass absolute -left-2 top-6 w-56 rounded-2xl p-4 glow-rose animate-float-medium sm:-left-8"
+        className="glass absolute -left-2 top-6 z-30 w-56 rounded-2xl p-4 glow-rose animate-float-medium sm:-left-8"
       >
         <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-rose-300">
           <Siren className="h-3.5 w-3.5" /> Critical alert
@@ -124,7 +162,7 @@ function FloatingDashboardArt() {
         initial={{ opacity: 0, x: 40, y: 20 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ delay: 0.6, duration: 0.7 }}
-        className="glass absolute -right-2 bottom-2 w-60 rounded-2xl p-4 glow-emerald animate-float-slow sm:-right-8"
+        className="glass absolute -right-2 bottom-2 z-30 w-60 rounded-2xl p-4 glow-emerald animate-float-slow sm:-right-8"
       >
         <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
           <Sparkles className="h-3.5 w-3.5" /> Best match · 96
@@ -263,7 +301,7 @@ export default function Landing() {
           </motion.div>
 
           <div className="lg:pl-6">
-            <FloatingDashboardArt />
+            <GlassVideoHeroArt />
           </div>
         </div>
       </section>

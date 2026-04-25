@@ -1,6 +1,14 @@
 import { Link } from "wouter";
 import { SignUp } from "@clerk/react";
-import { ArrowLeft, Compass, Siren, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Compass,
+  Sparkles,
+  ShieldCheck,
+  Siren,
+  Users,
+} from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -28,23 +36,73 @@ export default function SignUpPage() {
             Takes 60 seconds.
           </p>
 
-          <div className="mt-10 grid max-w-md gap-3">
-            {[
-              { icon: Sparkles, text: "Get matched to tasks that fit you" },
-              { icon: Compass, text: "Receive personalised exit directions" },
-              { icon: Siren, text: "Stay safe with real-time alerts" },
-            ].map((b, i) => {
-              const Icon = b.icon;
-              return (
-                <div
-                  key={i}
-                  className="glass flex items-center gap-3 rounded-xl px-4 py-3"
-                >
-                  <Icon className="h-4 w-4 text-emerald-300" />
-                  <span className="text-sm">{b.text}</span>
+          <div className="mt-8 max-w-md">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              After sign-up you'll choose a path
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="glass relative overflow-hidden rounded-2xl p-4">
+                <div className="absolute inset-0 -z-10 bg-gradient-to-br from-violet-500/15 via-violet-500/5 to-transparent" />
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5">
+                    <Users className="h-4 w-4 text-violet-300" />
+                  </div>
+                  <span className="text-sm font-semibold">Volunteer</span>
                 </div>
-              );
-            })}
+                <ul className="mt-3 space-y-1 text-[11px] text-muted-foreground">
+                  <li>· Smart-matched tasks</li>
+                  <li>· GPS exit guidance</li>
+                  <li>· Live impact tracker</li>
+                </ul>
+              </div>
+              <div className="glass relative overflow-hidden rounded-2xl p-4">
+                <div className="absolute inset-0 -z-10 bg-gradient-to-br from-sky-500/15 via-sky-500/5 to-transparent" />
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5">
+                    <ShieldCheck className="h-4 w-4 text-sky-300" />
+                  </div>
+                  <span className="text-sm font-semibold">Administrator</span>
+                </div>
+                <ul className="mt-3 space-y-1 text-[11px] text-muted-foreground">
+                  <li>· Dispatch & auto-match</li>
+                  <li>· Broadcast sirens</li>
+                  <li>· Live ops console</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-2">
+              {[
+                {
+                  icon: Sparkles,
+                  text: "Skill, location & availability collected in one quick step",
+                },
+                {
+                  icon: Compass,
+                  text: "Auto-detect GPS for navigation to dispatched tasks",
+                },
+                {
+                  icon: Siren,
+                  text: "Opt in to emergency alerts the moment you confirm",
+                },
+              ].map((b, i) => {
+                const Icon = b.icon;
+                return (
+                  <div
+                    key={i}
+                    className="glass flex items-center gap-3 rounded-xl px-3.5 py-2.5"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-emerald-300" />
+                    <span className="text-xs">{b.text}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 flex items-center gap-2 text-[11px] text-muted-foreground">
+              <ArrowRight className="h-3.5 w-3.5 text-violet-300" />
+              Pick your role on the next screen — switch any time later.
+            </div>
           </div>
         </div>
 
