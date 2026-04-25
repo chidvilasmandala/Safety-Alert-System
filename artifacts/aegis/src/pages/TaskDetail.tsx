@@ -58,21 +58,47 @@ export default function TaskDetail() {
   const { data: profile } = useGetMyProfile();
   const isAdmin = profile?.role === "admin";
 
-  const { data: task, isLoading } = useGetTask(id, {
-    query: { enabled: !!id, queryKey: getGetTaskQueryKey(id) },
+  const { data: task, isLoading, error } = useGetTask(id, {
+    query: { enabled: !!id, queryKey: getGetTaskQueryKey(id), retry: 1 },
   });
   const { data: matches } = useGetTaskMatches(id, {
     query: {
-      enabled: !!id && isAdmin,
+      enabled: !!id && isAdmin && !!task,
       queryKey: getGetTaskMatchesQueryKey(id),
     },
   });
   const assign = useAssignTask();
 
-  if (isLoading || !task) {
+  if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-violet-400" />
+      </div>
+    );
+  }
+
+  if (error || !task) {
+    return (
+      <div className="mx-auto w-full max-w-xl space-y-4 p-6 sm:p-10">
+        <Link
+          href="/app"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to dashboard
+        </Link>
+        <div className="glass-strong rounded-3xl p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-300">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <h2 className="mt-4 text-xl font-semibold">Task not available</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This task was either resolved, removed, or you don't have access. It
+            may have been completed while you were viewing the list.
+          </p>
+          <Button asChild className="mt-5 bg-gradient-to-r from-violet-500 to-sky-500 text-white">
+            <Link href="/app/tasks">See open tasks</Link>
+          </Button>
+        </div>
       </div>
     );
   }

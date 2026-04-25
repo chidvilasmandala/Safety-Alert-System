@@ -1,9 +1,20 @@
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Loader2, MapPin } from "lucide-react";
+import { useSearch } from "wouter";
 import { useListVolunteers } from "@workspace/api-client-react";
 
 export default function VolunteersPage() {
   const { data: volunteers, isLoading } = useListVolunteers();
+  const search = useSearch();
+  const focusId = new URLSearchParams(search).get("focus");
+  const focusRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (focusId && focusRef.current) {
+      focusRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [focusId, volunteers]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-8">
@@ -27,13 +38,18 @@ export default function VolunteersPage() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {volunteers.map((v, i) => (
+          {volunteers.map((v, i) => {
+            const isFocused = focusId === v.id;
+            return (
             <motion.div
               key={v.id}
+              ref={isFocused ? focusRef : undefined}
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className="glass rounded-2xl p-5"
+              className={`glass rounded-2xl p-5 transition ${
+                isFocused ? "ring-2 ring-violet-400/60 shadow-lg shadow-violet-500/20" : ""
+              }`}
               data-testid={`card-volunteer-${v.id}`}
             >
               <div className="flex items-center gap-3">
@@ -92,7 +108,8 @@ export default function VolunteersPage() {
                 </div>
               )}
             </motion.div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

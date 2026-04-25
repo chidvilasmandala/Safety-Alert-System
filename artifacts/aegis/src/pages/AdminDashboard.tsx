@@ -613,9 +613,10 @@ export default function AdminDashboard() {
             </div>
             <div className="scrollbar-thin max-h-80 space-y-2 overflow-y-auto pr-2">
               {(volunteers ?? []).map((v) => (
-                <div
+                <Link
                   key={v.id}
-                  className="flex items-center gap-2 rounded-lg bg-white/[0.04] px-2 py-1.5 text-xs"
+                  href={`/app/volunteers?focus=${v.id}`}
+                  className="flex items-center gap-2 rounded-lg bg-white/[0.04] px-2 py-1.5 text-xs hover:bg-white/[0.08]"
                   data-testid={`row-volunteer-${v.id}`}
                 >
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-sky-500 text-[10px] font-bold text-white">
@@ -636,7 +637,7 @@ export default function AdminDashboard() {
                           : "bg-slate-400"
                     }`}
                   />
-                </div>
+                </Link>
               ))}
             </div>
           </div>

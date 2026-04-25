@@ -30,6 +30,9 @@ import AlertsPage from "@/pages/AlertsPage";
 import TasksList from "@/pages/TasksList";
 import VolunteersPage from "@/pages/VolunteersPage";
 import Onboarding from "@/pages/Onboarding";
+import DemoSelector from "@/pages/DemoSelector";
+import DemoVolunteerDashboard from "@/pages/DemoVolunteerDashboard";
+import DemoAdminDashboard from "@/pages/DemoAdminDashboard";
 import NotFound from "@/pages/not-found";
 import { AppShell } from "@/components/AppShell";
 import { EmergencyBoundary } from "@/components/EmergencyBoundary";
@@ -184,6 +187,9 @@ function ClerkProviderWithRoutes() {
             <Route path="/" component={HomeRedirect} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
+            <Route path="/demo" component={DemoSelector} />
+            <Route path="/demo/volunteer" component={DemoVolunteerDashboard} />
+            <Route path="/demo/admin" component={DemoAdminDashboard} />
             <Route path="/app/:rest*" component={AuthedAppShell} />
             <Route path="/app" component={AuthedAppShell} />
             <Route component={NotFound} />

@@ -274,11 +274,23 @@ export default function Landing() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="gap-2 border-white/15 bg-white/5"
+                data-testid="button-hero-demo"
+              >
+                <Link href="/demo">
+                  Try free demo
+                  <Sparkles className="h-3.5 w-3.5 text-violet-300" />
+                </Link>
+              </Button>
               <a href="#how">
                 <Button
                   size="lg"
-                  variant="outline"
-                  className="gap-2 border-white/15 bg-white/5"
+                  variant="ghost"
+                  className="gap-2"
                   data-testid="button-hero-secondary"
                 >
                   See how it works

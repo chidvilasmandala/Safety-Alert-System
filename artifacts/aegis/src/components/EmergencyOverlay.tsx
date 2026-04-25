@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSiren } from "@/hooks/useSiren";
+import { Siren3D } from "@/components/Siren3D";
 import type { CachedAlert } from "@/lib/geo-cache";
 
 interface Props {
@@ -38,18 +39,14 @@ export function EmergencyOverlay({ alert, onAcknowledge, acknowledging }: Props)
           transition={{ type: "spring", stiffness: 220, damping: 22 }}
           className="glass-strong relative w-full max-w-2xl overflow-hidden rounded-3xl glow-rose"
         >
-          {/* Pulse ring on icon */}
+          {/* Header with 3D siren */}
           <div className="border-b border-white/10 bg-gradient-to-br from-rose-600/30 via-rose-500/10 to-transparent p-6 sm:p-8">
-            <div className="flex items-start gap-4">
-              <div className="relative">
-                <div className="absolute inset-0 rounded-2xl bg-rose-500/40 animate-pulse-ring" />
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500 shadow-lg shadow-rose-500/40">
-                  <AlertTriangle className="h-7 w-7 text-white" />
-                </div>
-              </div>
+            <div className="flex items-start gap-5">
+              <Siren3D size={120} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-rose-300">
                   <Volume2 className="h-3.5 w-3.5" />
+                  <AlertTriangle className="h-3.5 w-3.5" />
                   Active emergency · {alert.severity}
                 </div>
                 <h2
